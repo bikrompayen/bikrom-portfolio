@@ -1,69 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { site } from "@/data/site";
+import { useGallery } from "@/lib/galleryStore";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import SoundToggle from "@/components/layout/SoundToggle";
+import IndexPanel from "@/components/layout/IndexPanel";
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  const mode = useGallery((s) => s.mode);
+  const indexOpen = useGallery((s) => s.indexOpen);
+  const setIndexOpen = useGallery((s) => s.setIndexOpen);
+  const backToWall = useGallery((s) => s.backToWall);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-bg/70 backdrop-blur-md">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-10"
+    <>
+      <header
+        data-theme="dark"
+        className="fixed inset-x-0 top-0 z-[70] bg-gradient-to-b from-bg/90 to-transparent text-fg"
       >
-        <a
-          href="#home"
-          className="font-display text-sm font-bold uppercase tracking-[0.25em]"
-        >
-          {site.name}
-        </a>
+        <div className="flex h-16 items-center justify-between px-5 md:px-10">
+          <div className="flex items-center gap-4">
+            {mode === "focus" && (
+              <button onClick={backToWall} className="icon-btn" aria-label="Back to the wall">
+                <ArrowLeft size={16} />
+              </button>
+            )}
+            <a href="#home" className="flex items-center gap-3">
+              <span aria-hidden className="relative block h-4 w-4 border border-current">
+                <span className="absolute inset-[3px] bg-current" />
+              </span>
+              <span className="font-display text-2xl font-medium tracking-tight">
+                {site.name}
+              </span>
+            </a>
+          </div>
 
-        <ul className="hidden items-center gap-8 md:flex">
-          {site.nav.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className="text-sm text-muted transition-colors hover:text-fg"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-2">
-          <SoundToggle />
-          <ThemeToggle />
-          <button
-            className="icon-btn md:hidden"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X size={16} /> : <Menu size={16} />}
-          </button>
+          <div className="flex items-center gap-5">
+            <button
+              onClick={() => setIndexOpen(!indexOpen)}
+              aria-expanded={indexOpen}
+              className="text-[11px] uppercase tracking-[0.22em] text-muted transition-colors duration-500 ease-editorial hover:text-fg"
+            >
+              {indexOpen ? "Close" : "Index"}
+            </button>
+            <span aria-hidden className="hidden h-px w-10 bg-line sm:block" />
+            <SoundToggle />
+            <ThemeToggle />
+          </div>
         </div>
-      </nav>
-
-      {open && (
-        <ul className="flex flex-col gap-4 border-t border-line/60 px-5 py-5 md:hidden">
-          {site.nav.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="text-lg text-fg"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </header>
+      </header>
+      <IndexPanel />
+    </>
   );
 }

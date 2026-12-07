@@ -11,6 +11,9 @@ const LOOK_DIST = 30; // smaller = stronger bowl tilt
 export const STAGE_RADIUS = 24; // radius of the wall curve around the spotlight
 export const CAM_OFFSET = 14; // how far the camera stays from the wall
 
+const FADE_IN_COLUMNS = 6; // how many columns dissolve at the tail end
+const FADE_OUT_COLUMNS = 10; // how many columns dissolve at the stage end
+
 export type TunnelConfig = {
   rows: number;
   length: number;
@@ -21,9 +24,9 @@ export type TunnelConfig = {
 export function getTunnelConfig(low: boolean): TunnelConfig {
   return {
     rows: low ? 5 : 8,
-    length: 280, // total length of the wall
-    fogNear: 90,
-    fogFar: 340,
+    length: 320, // total length of the wall
+    fogNear: 50,
+    fogFar: low ? 170 : 240,
   };
 }
 
@@ -95,11 +98,18 @@ export function buildTunnel(config: TunnelConfig, tileCount: number, path: Tunne
   const count = columns * rows;
   const matrices = new Float32Array(count * 16);
   const tiles = new Float32Array(count);
+  const fades = new Float32Array(count); // 0 = dark, 1 = fully visible
   const dummy = new THREE.Object3D();
   const p: PathPoint = { x: 0, z: 0, psi: 0 };
 
   let i = 0;
   for (let c = 0; c < columns; c++) {
+    // both ends of the wall dissolve into darkness instead of being cut off
+    const fade = Math.min(
+      smooth(0, FADE_IN_COLUMNS, c),
+      1 - smooth(columns - FADE_OUT_COLUMNS, columns - 1, c)
+    );
+
     pathAt(path, c * ds + ds / 2, p);
     const rx = Math.cos(p.psi);
     const rz = Math.sin(p.psi);
@@ -112,9 +122,10 @@ export function buildTunnel(config: TunnelConfig, tileCount: number, path: Tunne
       dummy.updateMatrix();
       dummy.matrix.toArray(matrices, i * 16);
       tiles[i] = (c * 5 + r * 3) % tileCount;
+      fades[i] = fade;
       i++;
     }
   }
 
-  return { count, matrices, tiles };
+  return { count, matrices, tiles, fades };
 }
