@@ -6,7 +6,8 @@ import { useFrame } from "@react-three/fiber";
 import { CAM_OFFSET, FLOOR_Y, getStage, pathAt, type TunnelPath } from "@/lib/tunnel";
 
 const PERIOD = 70; // seconds for one full trip there and back
-const START_S = 10; // start near the tail of the wall
+const START_S = 40; // start a little way along the wall
+const END_MARGIN = 70; // stop this far before the end of the wall
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
@@ -28,9 +29,9 @@ export default function CameraRig({ animate, path }: { animate: boolean; path: T
   useFrame((state, dt) => {
     const time = state.clock.elapsedTime;
 
-    // 0 = at the tail of the wall, 1 = above the spotlight stage
+    // 0 = near the tail of the wall, 1 = above the spotlight stage
     const u = animate ? 0.5 - 0.5 * Math.cos((time / PERIOD) * Math.PI * 2) : 0.1;
-    const s = START_S + (path.length - 30 - START_S) * u;
+    const s = START_S + (path.length - END_MARGIN - START_S) * u;
 
     const px = animate ? state.pointer.x : 0;
     const py = animate ? state.pointer.y : 0;

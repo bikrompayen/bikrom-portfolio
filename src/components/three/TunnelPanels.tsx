@@ -8,12 +8,15 @@ import { ATLAS_COLS, createAtlas } from "./atlas";
 
 const vertexShader = /* glsl */ `
   attribute float aTile;
+  attribute float aFade;
   varying vec2 vUv;
   varying float vTile;
+  varying float vFade;
   varying float vDepth;
   void main() {
     vUv = uv;
     vTile = aTile;
+    vFade = aFade;
     vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
     vDepth = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -30,6 +33,7 @@ const fragmentShader = /* glsl */ `
   uniform float uReveal;
   varying vec2 vUv;
   varying float vTile;
+  varying float vFade;
   varying float vDepth;
   void main() {
     float tile = floor(vTile + 0.5);
@@ -43,8 +47,10 @@ const fragmentShader = /* glsl */ `
     float d = min(e.x * uSize.x, e.y * uSize.y);
     c *= smoothstep(0.0, 0.06, d) * 0.4 + 0.6;
 
-    // distant panels fade a little, but stay visible
-    c = mix(c, uBg, smoothstep(uFog.x, uFog.y, vDepth) * 0.9);
+    // distant panels fade fully into the background
+    c = mix(c, uBg, smoothstep(uFog.x, uFog.y, vDepth));
+    // both ends of the wall dissolve into darkness
+    c = mix(uBg, c, vFade);
     // intro reveal
     c = mix(uBg, c, uReveal);
     gl_FragColor = vec4(c, 1.0);
@@ -72,6 +78,7 @@ export default function TunnelPanels({
 
     const geometry = new THREE.PlaneGeometry(PANEL_W, PANEL_H);
     geometry.setAttribute("aTile", new THREE.InstancedBufferAttribute(tunnel.tiles, 1));
+    geometry.setAttribute("aFade", new THREE.InstancedBufferAttribute(tunnel.fades, 1));
 
     const material = new THREE.ShaderMaterial({
       vertexShader,
@@ -89,6 +96,7 @@ export default function TunnelPanels({
     return { geometry, material, atlas, tunnel };
   }, [low, gl, path]);
 
+  // place every panel
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
@@ -100,6 +108,7 @@ export default function TunnelPanels({
     mesh.instanceMatrix.needsUpdate = true;
   }, [tunnel]);
 
+  // reduced motion: show the tunnel immediately, no intro
   useEffect(() => {
     if (!animate) {
       material.uniforms.uReveal.value = 1;
@@ -107,6 +116,7 @@ export default function TunnelPanels({
     }
   }, [animate, material, invalidate]);
 
+  // free GPU memory when the component goes away
   useEffect(() => {
     return () => {
       geometry.dispose();
