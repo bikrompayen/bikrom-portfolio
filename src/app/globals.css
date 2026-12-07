@@ -3,18 +3,18 @@
 :root,
 [data-theme="dark"] {
   --bg: #050505;
-  --fg: #f5f5f4;
-  --muted: #8a8a85;
-  --line: #262626;
-  --accent: #7c9cff;
+  --fg: #f4f3ef;
+  --muted: #8c8a85;
+  --line: #2a2927;
+  --accent: #e8e6e1;
 }
 
 [data-theme="light"] {
-  --bg: #f6f3ee;
+  --bg: #f4f3ef;
   --fg: #141414;
-  --muted: #6b6b66;
-  --line: #d9d4cb;
-  --accent: #3b4fd8;
+  --muted: #6e6d6a;
+  --line: #d9d6cf;
+  --accent: #141414;
 }
 
 @theme inline {
@@ -23,8 +23,9 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --font-display: var(--font-syne);
-  --font-sans: var(--font-manrope);
+  --font-display: var(--font-cormorant);
+  --font-sans: var(--font-jost);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -34,7 +35,7 @@ html {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-jost), system-ui, sans-serif;
 }
 
 .icon-btn {
@@ -46,7 +47,8 @@ body {
   border: 1px solid var(--line);
   border-radius: 9999px;
   color: var(--fg);
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .icon-btn:hover {

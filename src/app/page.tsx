@@ -1,4 +1,4 @@
-import { site } from "@/data/site";
+import Hero from "@/sections/Hero";
 
 const placeholders = [
   { id: "work", title: "Work" },
@@ -9,18 +9,7 @@ const placeholders = [
 export default function Home() {
   return (
     <main>
-      <section
-        id="home"
-        className="flex min-h-screen flex-col items-center justify-center px-5 text-center"
-      >
-        <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-7xl">
-          {site.headline[0]}
-          <br />
-          {site.headline[1]}
-        </h1>
-        <p className="mt-6 max-w-xl text-muted">{site.description}</p>
-      </section>
-
+      <Hero />
       {placeholders.map((s) => (
         <section key={s.id} id={s.id} className="min-h-screen px-5 py-28 md:px-10">
           <h2 className="font-display text-3xl font-bold">{s.title}</h2>
