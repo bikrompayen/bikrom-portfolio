@@ -7,6 +7,8 @@ import { useWebGL } from "@/hooks/useWebGL";
 import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
 import StaticGallery from "@/components/three/StaticGallery";
 import FocusPanel from "@/components/gallery/FocusPanel";
+import HoverLabel from "@/components/gallery/HoverLabel";
+
 
 // the heavy 3D code only loads in the browser, when needed
 const TunnelScene = dynamic(() => import("@/components/three/TunnelScene"), { ssr: false });
@@ -38,6 +40,7 @@ export default function Hero() {
       />
 
       <FocusPanel />
+      <HoverLabel />
 
       <div
         className={`pointer-events-none relative z-10 flex h-full items-center justify-center px-5 text-center ${fade}`}

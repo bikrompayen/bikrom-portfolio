@@ -91,5 +91,8 @@ export function createAtlas() {
   });
 
   const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 8;
   return { texture, tileCount: tiles.length, rows };
 }
+
+export type Atlas = ReturnType<typeof createAtlas>;
